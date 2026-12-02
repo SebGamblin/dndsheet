@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche de personnage D&amp;D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a tool for the table, quick to read mid-game, a little heraldic.
+   IDEA: an adventurer's ledger with a heraldic banner and a die always at hand.
+   PICTURE: the sheet itself; a d20 in the tray shows the last roll in large type.
+   COLOUR and TYPE: oxblood banner, slate-teal for proficiency, white paper; Cinzel titles, Alegreya Sans.
+   LAYOUT: banner + summary chips, tabs, cards; tray docked at the bottom on phones, as a side column on desktop. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f0,#101114);--card:light-dark(#fff,#1a1c21);--ink:light-dark(#1b1a1f,#ecebef);
+--mut:light-dark(#5d5b66,#a3a1ad);--line:light-dark(#e2dfe0,#2c2e35);--field:light-dark(#fafafa,#121318);
+--wine:#6e1527;--wine2:light-dark(#8a1c32,#ea7a8f);--teal:light-dark(#1c6470,#6cc4cf);--tealbg:light-dark(#e3f1f3,#173238)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:104px}
+h2{font:700 20px/1.1 Cinzel,serif;margin:0 0 12px;color:var(--wine2)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+label{font-size:14px;color:var(--mut);display:block}
+label>input,label>select{margin-top:3px}
+.btn{font:700 15px "Alegreya Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--wine);border-color:var(--wine);color:#fff}
+.btn.sm{min-height:36px;font-size:14px;padding:0 10px}
+.btn.danger{color:var(--wine2)}
+/* banner */
+.top{background:var(--wine);color:#fff;padding:18px 0 16px}
+.top input{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#fff}
+.top label{color:rgba(255,255,255,.75)}
+.name{font:700 clamp(26px,6vw,44px)/1.1 Cinzel,serif!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.3)!important;border-radius:0!important;background:none!important;padding:4px 0!important}
+.idrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(min-width:700px){.idrow{grid-template-columns:2fr 2fr 1fr 2fr 2fr}}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.chip.wide{grid-column:1/-1}
+@media(min-width:700px){.chips{grid-template-columns:2fr 1fr 1fr 1fr}.chip.wide{grid-column:auto}}
+.mbar{display:flex;height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:6px}
+.mbar i{display:block;height:100%;flex:none;background:#7fd6c8;transition:width .3s}
+.mbar .mtp{background:repeating-linear-gradient(-45deg,#8fb6ef 0 4px,#c4d8f6 4px 8px)}
+.recap{background:var(--wine);color:#fff;max-height:0;overflow:hidden;transition:max-height .25s}
+.tabs.stuck .recap{max-height:48px}
+.recap .wrap{display:flex;align-items:center;gap:18px;height:44px}
+.recap span{display:flex;align-items:center;gap:6px;white-space:nowrap}.recap b{font:700 17px Cinzel,serif}
+.recap svg{width:18px;height:18px;fill:rgba(255,255,255,.85)}
+.recap .rpv{flex:1;min-width:0}.recap .rpv .mbar{flex:1;max-width:220px;margin:0}
+.coin.rc{width:18px;height:18px;box-shadow:none}
+.chip{background:rgba(255,255,255,.1);border-radius:10px;padding:6px 10px}
+.chip small{display:block;font-size:13px;opacity:.8}.chip b{font:700 22px/1.1 Cinzel,serif;white-space:nowrap}
+/* skins */
+:root[data-skin=foret]{--wine:#21452c;--wine2:light-dark(#2d6a3e,#8fd19e);--teal:light-dark(#8a5a1f,#e0a75e);--tealbg:light-dark(#f4ead9,#33281a);--bg:light-dark(#eef1ea,#0e130f)}
+:root[data-skin=marin]{--wine:#0c3a5e;--wine2:light-dark(#11507f,#7cc0f0);--teal:light-dark(#0f8080,#5fd3cf);--tealbg:light-dark(#dff3f2,#123433);--bg:light-dark(#edf2f6,#0c1117)}
+:root[data-skin=montagne]{--wine:#3a4350;--wine2:light-dark(#4a5666,#b7c3d3);--teal:light-dark(#b0462e,#ef8a6f);--tealbg:light-dark(#f6e4de,#3a221c);--bg:light-dark(#eff0f2,#111215)}
+.top{position:relative;overflow:hidden;transition:background .4s}
+.scene{position:absolute;inset:auto 0 0 0;height:150px;pointer-events:none}
+.scene svg{width:100%;height:100%;display:block}
+.hin{position:relative}
+.layout{scroll-margin-top:58px}
+.corner{position:absolute;top:-10px;right:max(4vw,14px);display:flex;gap:2px;z-index:2}
+.fsb.on{color:#fff;background:rgba(255,255,255,.18)}
+.fsb{width:40px;height:40px;border-radius:50%;border:0;background:none;color:rgba(255,255,255,.65);cursor:pointer;display:grid;place-items:center;padding:0;z-index:2}
+.fsb:hover{color:#fff;background:rgba(255,255,255,.12)}
+.fsb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.who{align-items:flex-end}.who .name{margin-bottom:6px}
+.top select{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.top select option{color:#111;background:#fff}
+.top{padding-bottom:64px!important}
+.chip{backdrop-filter:blur(2px)}
+.ibtn{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:700 14px "Alegreya Sans",sans-serif;cursor:pointer}
+.who{display:flex;align-items:center;gap:14px}
+.who .name{flex:1}
+.avatar{flex:none;width:84px;height:84px;border-radius:50%;padding:0;border:3px solid rgba(255,255,255,.9);box-shadow:0 0 0 3px var(--teal),0 6px 18px rgba(0,0,0,.35);background:rgba(255,255,255,.12);color:#fff;font:700 36px/1 Cinzel,serif;cursor:pointer;overflow:hidden;display:grid;place-items:center}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+@media(min-width:700px){.avatar{width:112px;height:112px;font-size:46px}}
+.idrow label>select+input{margin-top:6px}
+.purse-total{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}.purse-total b{font:700 34px/1.1 Cinzel,serif;white-space:nowrap}.purse-total small{color:var(--mut)}
+.gold{display:flex;align-items:center;justify-content:center;gap:10px}.gold b{font:700 clamp(36px,10vw,48px)/1 Cinzel,serif;white-space:nowrap}.gold .coin{width:40px;height:40px}
+.tx{margin-top:14px}.coins{list-style:none;margin:0 0 12px;padding:0}.coins li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.coin{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 11px "Alegreya Sans",sans-serif;color:rgba(0,0,0,.65);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.5)}
+.tx{display:grid;gap:8px}.txr{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px}.txr2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.c-pp{background:radial-gradient(circle at 35% 30%,#f4f6f8,#9aa2ad)}.c-po{background:radial-gradient(circle at 35% 30%,#ffe08a,#b5862a)}.c-pe{background:radial-gradient(circle at 35% 30%,#f1e7bd,#a6955a)}.c-pa{background:radial-gradient(circle at 35% 30%,#f6f7f8,#8e959c)}.c-pc{background:radial-gradient(circle at 35% 30%,#f2b98d,#9a5a2c)}
+.swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sw{min-height:56px;border-radius:12px;border:2px solid transparent;color:#fff;font:700 15px Cinzel,serif;cursor:pointer;text-align:start;padding:0 12px}
+.sw.on{border-color:var(--ink)}
+/* tabs */
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs>.wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+.tabs button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px "Alegreya Sans",sans-serif;cursor:pointer}
+.tabs button.on{background:var(--wine);border-color:var(--wine);color:#fff}
+.layout{display:grid;gap:16px;padding-top:16px;padding-bottom:16px}
+.tab{display:none}.tab.on{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-content:start}
+@media(min-width:760px){.tab.on{grid-template-columns:repeat(2,minmax(0,1fr))}.full{grid-column:1/-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.hint{font-size:14px;color:var(--mut);margin:-6px 0 10px}
+/* abilities */
+.abil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ab{border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;display:grid;gap:4px;justify-items:center}
+.ab .n{font-size:14px;color:var(--mut)}
+.mod{font:700 30px/1 Cinzel,serif;min-height:48px;min-width:72px;background:none;border:0;color:var(--ink);cursor:pointer;border-radius:10px}
+.mod:hover,.bon:hover{background:var(--tealbg)}
+.ab input{width:64px;text-align:center;padding:6px}
+.svrow{display:flex;align-items:center;width:100%;justify-content:center}
+.svb{background:none;border:0;color:var(--mut);font:500 14px "Alegreya Sans",sans-serif;min-height:40px;cursor:pointer;white-space:nowrap}.svb b{color:var(--ink)}
+/* proficiency pip */
+.pip{width:40px;height:40px;flex:none;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
+.pip::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--mut)}
+.pip.p1::before,.pip.on::before{background:var(--teal);border-color:var(--teal)}
+.pip.p2::before{background:var(--teal);border-color:var(--teal);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--teal)}
+.skills{list-style:none;margin:0;padding:0}
+.skills li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line)}
+.skills li:last-child{border:0}.skills small{color:var(--mut)}
+.bon{font:700 17px "Alegreya Sans",sans-serif;min-width:56px;min-height:40px;background:none;border:0;color:var(--ink);cursor:pointer;border-radius:8px;text-align:right;padding:0 8px}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.big div,.big button{border:1px solid var(--line);border-radius:12px;padding:8px 4px;background:none;color:var(--ink);font:inherit}
+.big button{cursor:pointer}.big small{display:block;font-size:13px;color:var(--mut)}.big b{font:700 26px/1.1 Cinzel,serif;white-space:nowrap}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:15px}.chk input{width:22px;height:22px}
+.hp{font:700 40px/1 Cinzel,serif}.hp small{font-size:20px;color:var(--mut)}
+.hpc{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;gap:8px;text-align:center}
+.step{height:64px;border-radius:50%;border:1px solid var(--line);background:var(--field);font:700 34px/1 "Alegreya Sans",sans-serif;color:var(--ink);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.step:active,.quick button:active,.mini button:active{background:var(--tealbg)}
+.hpv span{font:700 clamp(36px,10vw,48px)/1.05 Cinzel,serif;white-space:nowrap}
+#hpd{display:block;height:20px;font-weight:700;font-size:15px}#hpd.neg{color:var(--wine2)}#hpd.pos{color:var(--teal)}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.quick button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);font:700 16px "Alegreya Sans",sans-serif;cursor:pointer;touch-action:manipulation}
+.quick .neg{color:var(--wine2)}.quick .pos{color:var(--teal)}
+.tmpr{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.mini{display:flex;align-items:center;gap:6px}.mini button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--field);color:var(--ink);font:700 22px/1 "Alegreya Sans",sans-serif;cursor:pointer;touch-action:manipulation}
+.mini b{min-width:36px;text-align:center;font:700 22px Cinzel,serif}
+details.set{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}details.set summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mut);font-weight:700}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 12px;display:flex}.bar i{display:block;height:100%;flex:none;background:var(--teal);transition:width .3s}
+.bar #tmpbar{--tp:light-dark(#5b8fd6,#8fb6ef);background:repeating-linear-gradient(-45deg,var(--tp) 0 5px,color-mix(in srgb,var(--tp) 70%,#fff) 5px 10px)}
+.tmpl{display:block;font:700 15px "Alegreya Sans",sans-serif;font-style:normal;color:light-dark(#3f74bd,#8fb6ef);min-height:0}.tmpl:empty{display:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 90px;width:auto}
+.ds{display:flex;align-items:center;font-size:14px;color:var(--mut);white-space:nowrap}
+.sub{display:grid;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.sub>span{font-weight:700}.dsg{display:flex;flex-wrap:wrap;gap:4px 16px}.sub .btn{justify-self:start}
+.ds .pip::before{border-radius:3px}.ds .ko.on::before{background:var(--wine2);border-color:var(--wine2)}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px;margin-bottom:10px}
+.item .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.item.off{opacity:.6}
+.slots{display:grid;gap:6px}
+.slot{display:grid;grid-template-columns:52px 64px minmax(0,1fr);align-items:center;gap:8px}
+.slot input{padding:6px;text-align:center}
+.spips{display:flex;flex-wrap:wrap}.spips .pip::before{transform:rotate(45deg);border-radius:2px}
+code{background:var(--field);padding:1px 5px;border-radius:5px;font-size:14px}
+#fmsg{min-height:1.5em;color:var(--teal);font-weight:700}
+.note{font-size:13px;color:var(--mut)}
+/* tray */
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.12);padding:10px max(4vw,14px)}
+.trow{display:grid;grid-template-columns:64px minmax(0,1fr) auto auto;gap:12px;align-items:center}
+.die{position:relative;width:64px;height:64px;border:0;background:none;padding:0;cursor:pointer}
+.die svg{position:absolute;inset:0;width:100%;height:100%}
+.die polygon{fill:var(--wine);stroke:rgba(255,255,255,.35);stroke-width:1.5;stroke-linejoin:round;transition:fill .2s}
+.die line{stroke:rgba(255,255,255,.35);stroke-width:1.5}
+.die.crit polygon{fill:var(--teal)}.die.fumble polygon{fill:#3d3d44}
+.die span{position:relative;font:700 22px/64px Cinzel,serif;color:#fff}
+.die.spin svg{animation:spin .45s ease-out}
+@keyframes spin{from{transform:rotate(-200deg) scale(.7)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.die.spin svg{animation:none}}
+.rinfo b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rinfo small{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpanel{display:none;max-height:56vh;overflow:auto;padding-top:10px}
+.tray.open .tpanel{display:grid;gap:10px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:40px;border:0;background:none;color:var(--ink);font:700 14px "Alegreya Sans",sans-serif;cursor:pointer}
+.seg button.on{background:var(--teal);color:#fff}
+.dice{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dice button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:700 15px Cinzel,serif;cursor:pointer;padding:0}
+#customRoll{display:flex;gap:8px}
+#log{list-style:none;margin:0;padding:0;font-size:14px}
+#log li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:6px 0;border-bottom:1px solid var(--line)}
+#log small{color:var(--mut);grid-column:1}#log b{grid-row:1/3;grid-column:2;align-self:center;font:700 20px Cinzel,serif}
+.ddbox{display:flex;flex-direction:column;align-items:center;font:700 12px "Alegreya Sans",sans-serif;color:var(--mut);gap:2px}
+.ddbox input{width:56px;padding:6px 4px;text-align:center;font-weight:700}
+.ddq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
+.ddq button{min-height:36px;min-width:44px;border-radius:999px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:700 14px "Alegreya Sans",sans-serif;cursor:pointer}
+.vd{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;font-size:13px;color:#fff;vertical-align:1px}
+.rinfo .vd{margin:0 6px 0 0}.vd.ok{background:var(--teal)}.vd.ko{background:#55545c}
+#log .crit b{color:var(--teal)}#log .fumble b{color:var(--wine2)}#log .vd{margin:0 0 0 4px}
+@media(min-width:960px){
+ body{padding-bottom:0}
+ .layout{grid-template-columns:minmax(0,1fr) 330px}
+ .tray{position:sticky;top:72px;align-self:start;border:1px solid var(--line);border-radius:14px;box-shadow:none;max-height:calc(100vh - 90px);overflow:auto}
+ .tpanel{display:grid;gap:10px;max-height:none}#trayToggle{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="scene" id="scene" aria-hidden="true"></div>
+ <div class="wrap hin">
+  <div class="corner"><button class="fsb" id="filebtn" data-tab="fichier" aria-label="Fichier et apparence" title="Fichier et apparence"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="fsb" id="fs" aria-label="Plein écran" title="Plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="fsi" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+  <div class="who"><button class="avatar" id="avatar" aria-label="Choisir un avatar"></button><input class="name" data-k="id.nom" aria-label="Nom du personnage" placeholder="Nom du personnage"></div>
+  <input type="file" id="avfile" accept="image/*" hidden>
+  <div class="idrow" id="idrow"></div>
+  <div class="chips">
+   <div class="chip wide"><small>Points de vie</small><b data-d="hchip"></b><span class="mbar"><i class="mpv"></i><i class="mtp"></i></span></div>
+   <div class="chip"><small>CA</small><b data-d="ca"></b></div>
+   <div class="chip"><small>Or</small><b data-d="gold"></b></div>
+   <div class="chip"><small>Initiative</small><b data-d="init"></b></div>
+  </div>
+ </div>
+</header>
+<nav class="tabs" aria-label="Sections"><div class="recap" aria-hidden="true"><div class="wrap">
+ <span class="rpv"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.3-9.2C1.5 8.5 3.6 5 7 5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.5 3.5 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg><b data-d="hchip"></b><span class="mbar"><i class="mpv"></i><i class="mtp"></i></span></span>
+ <span><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/></svg><b data-d="ca"></b></span>
+ <span><i class="coin c-po rc"></i><b data-d="gold"></b></span></div></div><div class="wrap">
+ <button data-tab="stats">Caractéristiques</button><button data-tab="combat">Combat</button><button data-tab="magie">Capacités et sorts</button><button data-tab="equip">Équipement</button>
+</div></nav>
+<div class="wrap layout">
+ <main>
+  <section class="tab" id="t-stats"></section>
+  <section class="tab" id="t-combat"></section>
+  <section class="tab" id="t-magie"></section>
+  <section class="tab" id="t-equip"></section>
+  <section class="tab" id="t-fichier"></section>
+ </main>
+ <aside class="tray" id="tray">
+  <div class="trow">
+   <button class="die" id="die" data-die="20" aria-label="Lancer 1d20">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,3 93,27 93,73 50,97 7,73 7,27"/><polygon points="50,24 77,68 23,68" style="fill:rgba(255,255,255,.08)"/><line x1="50" y1="3" x2="50" y2="24"/><line x1="93" y1="27" x2="77" y2="68"/><line x1="7" y1="27" x2="23" y2="68"/><line x1="93" y1="73" x2="77" y2="68"/><line x1="7" y1="73" x2="23" y2="68"/><line x1="50" y1="97" x2="50" y2="68"/><line x1="7" y1="27" x2="50" y2="24"/><line x1="93" y1="27" x2="50" y2="24"/></svg>
+    <span id="res">20</span>
+   </button>
+   <div class="rinfo" aria-live="polite"><b id="rlab">Prêt à lancer</b><small id="rdet">Touchez un bonus de la fiche pour lancer</small></div>
+   <label class="ddbox" title="DD du test ou CA de la cible">DD<input id="dd" type="number" inputmode="numeric" min="1" max="40" placeholder="—" aria-label="DD ou CA visé"></label>
+   <button class="btn" id="trayToggle" aria-expanded="false">Dés</button>
+  </div>
+  <div class="tpanel">
+   <div class="seg" role="group" aria-label="Mode des jets de d20">
+    <button data-adv="norm">Normal</button><button data-adv="adv">Avantage</button><button data-adv="dis">Désavantage</button>
+   </div>
+   <div class="ddq"><span>DD ou CA visé :</span><button data-ddq="10">10</button><button data-ddq="12">12</button><button data-ddq="15">15</button><button data-ddq="18">18</button><button data-ddq="20">20</button><button data-ddq="">Aucun</button></div>
+   <div class="dice"><button data-die="4">d4</button><button data-die="6">d6</button><button data-die="8">d8</button><button data-die="10">d10</button><button data-die="12">d12</button><button data-die="20">d20</button><button data-die="100">d100</button></div>
+   <form id="customRoll"><input id="expr" placeholder="ex. 2d6+3 ou 1d8+1d4-1" aria-label="Formule de dés" autocomplete="off"><button class="btn pri">Lancer</button></form>
+   <ol id="log"></ol>
+  </div>
+ </aside>
+</div>
+<script>
+{
+const AB=[['for','Force'],['dex','Dextérité'],['con','Constitution'],['int','Intelligence'],['sag','Sagesse'],['cha','Charisme']];
+const A3={for:'FOR',dex:'DEX',con:'CON',int:'INT',sag:'SAG',cha:'CHA'};
+const SK=[['Acrobaties','dex'],['Arcanes','int'],['Athlétisme','for'],['Discrétion','dex'],['Dressage','sag'],['Escamotage','dex'],['Histoire','int'],['Intimidation','cha'],['Investigation','int'],['Médecine','sag'],['Nature','int'],['Perception','sag'],['Perspicacité','sag'],['Persuasion','cha'],['Religion','int'],['Représentation','cha'],['Supercherie','cha'],['Survie','sag']];
+const KEY='fiche-dnd-v1';
+/* listes déroulantes */
+const CL={Barbare:['d12'],Barde:['d8','cha'],Clerc:['d8','sag'],Druide:['d8','sag'],Ensorceleur:['d6','cha'],Guerrier:['d10'],Magicien:['d6','int'],Moine:['d8'],Occultiste:['d8','cha'],Paladin:['d10','cha'],Rôdeur:['d10','sag'],Roublard:['d8']};
+const RACES=['Aasimar','Demi-elfe','Demi-orc','Drakéide','Elfe','Gnome','Goliath','Halfelin','Humain','Nain','Orc','Tieffelin'];
+const HIST=['Acolyte','Artisan','Artiste','Charlatan','Criminel','Enfant des rues','Ermite','Héros du peuple','Marin','Noble','Sage','Sauvageon','Soldat','Voyageur'];
+const ALIGN=['Loyal bon','Neutre bon','Chaotique bon','Loyal neutre','Neutre','Chaotique neutre','Loyal mauvais','Neutre mauvais','Chaotique mauvais','Non aligné'];
+const AR=[['Aucune',10,'oui'],['Rembourrée',11,'oui'],['Cuir',11,'oui'],['Cuir clouté',12,'oui'],['Peau',12,'max2'],['Chemise de mailles',13,'max2'],['Écailles',14,'max2'],['Cuirasse',14,'max2'],['Demi-plate',15,'max2'],['Broigne',14,'non'],['Cotte de mailles',16,'non'],['Clibanion',17,'non'],['Harnois',18,'non']];
+const DMG=['contondant','perforant','tranchant','acide','feu','foudre','force','froid','nécrotique','poison','psychique','radiant','tonnerre'];
+const DES=['1d4','1d6','1d8','1d10','1d12','2d4','2d6','2d8','3d6'];
+const WP=[['Dague','1d4','perforant','dex'],['Épée courte','1d6','perforant','dex'],['Rapière','1d8','perforant','dex'],['Cimeterre','1d6','tranchant','dex'],['Épée longue','1d8','tranchant','for'],['Hache d\'armes','1d8','tranchant','for'],['Marteau de guerre','1d8','contondant','for'],['Masse d\'armes','1d6','contondant','for'],['Bâton','1d6','contondant','for'],['Lance','1d6','perforant','for'],['Javeline','1d6','perforant','for'],['Espadon','2d6','tranchant','for'],['Hache à deux mains','1d12','tranchant','for'],['Arc court','1d6','perforant','dex'],['Arc long','1d8','perforant','dex'],['Arbalète légère','1d8','perforant','dex']];
+const SKINS={royal:['Royal','#6e1527',[110,21,39],[28,100,112]],foret:['Forêt','#21452c',[33,69,44],[138,90,31]],marin:['Marin','#0c3a5e',[12,58,94],[15,128,128]],montagne:['Montagne','#3a4350',[58,67,80],[176,70,46]]};
+const blank=()=>({v:1,skin:'royal',avatar:'',id:{nom:'',race:'',classe:'',niveau:1,hist:'',align:''},car:{for:10,dex:10,con:10,int:10,sag:10,cha:10},sv:{},sk:{},
+ combat:{armure:'Aucune',caBase:10,caDex:'oui',bouclier:false,vit:9,pvmax:10,pv:10,tmp:0,dv:'d8',dvRest:1,ok:0,ko:0},att:[],capa:[],
+ magie:{car:'int',slots:[0,0,0,0,0].map(()=>({max:0,used:0})),sorts:''},bourse:{pp:0,po:0,pe:0,pa:0,pc:0},equip:'',notes:''});
+const sample=()=>{const s=blank();Object.assign(s.id,{nom:'Isolde Braisecœur',race:'Humain',classe:'Paladin',niveau:3,hist:'Soldat',align:'Loyal bon'});
+ s.car={for:16,dex:10,con:14,int:8,sag:12,cha:15};s.sv={sag:1,cha:1};s.sk={2:1,7:1,12:1,13:1};
+ Object.assign(s.combat,{armure:'Cotte de mailles',caBase:16,caDex:'non',bouclier:true,vit:9,pvmax:28,pv:28,dv:'d10',dvRest:3});
+ s.att=[{nom:'Épée longue',car:'for',maitrise:true,des:'1d8',type:'tranchant'},{nom:'Javeline',car:'for',maitrise:true,des:'1d6',type:'perforant'}];
+ s.capa=[{nom:'Style de combat : Défense',desc:'+1 à la CA tant que vous portez une armure.',eff:'ca+1',on:true},
+  {nom:'Imposition des mains',desc:'Réserve de 15 PV à répartir par contact. Se recharge après un repos long.',eff:'',on:true},
+  {nom:'Châtiment divin',desc:'Après une attaque au corps à corps réussie, dépensez un emplacement : +2d8 dégâts radiants, +1d8 par niveau au-delà du 1er.',eff:'',on:true},
+  {nom:'Anneau de protection',desc:'Objet magique, demande une harmonisation. Activez-le pour voir la CA et les sauvegardes changer.',eff:'ca+1, sauv+1',on:false}];
+ s.magie.car='cha';s.magie.slots[0]={max:3,used:1};s.magie.sorts='Bénédiction, Soins, Bouclier de la foi, Faveur divine';
+ s.bourse.po=47;s.equip='Cotte de mailles, bouclier, épée longue, 5 javelines, symbole sacré, sac d’explorateur, corde de chanvre (15 m)';
+ s.notes='Ancienne sergente de la garde du Val-Cendré. Cherche le porte-étendard disparu de sa compagnie.';return s};
+const merge=(d,o)=>{if(Array.isArray(d))return Array.isArray(o)?o:d;if(d&&typeof d=='object'){const r={...d};if(o&&typeof o=='object')for(const k in o)r[k]=k in d?merge(d[k],o[k]):o[k];return r}return o===undefined?d:o};
+let S;try{const t=localStorage.getItem(KEY);S=t?merge(blank(),JSON.parse(t)):sample()}catch(e){S=sample()}
+const UI={tab:'stats',adv:'norm',other:{}},lastCrit={},LOG=[];
+const $=q=>document.querySelector(q),$$=q=>document.querySelectorAll(q);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(n>=0?'+':'−')+Math.abs(n);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const get=p=>p.split('.').reduce((o,k)=>o?.[k],S);
+const set=(p,v)=>{const ks=p.split('.');const l=ks.pop();ks.reduce((o,k)=>o[k],S)[l]=v};
+
+/* derived values */
+const bonus=k=>{let t=0;for(const c of S.capa)if(c.on)for(const m of String(c.eff||'').matchAll(/([a-zé]+)\s*([+-])\s*(\d+)/gi))if(m[1].toLowerCase()==k)t+=(m[2]=='-'?-1:1)*+m[3];return t};
+const lvl=()=>Math.max(1,Math.min(20,+S.id.niveau||1));
+const pb=()=>2+Math.floor((lvl()-1)/4);
+const sc=a=>(+S.car[a]||0)+bonus(a);
+const md=a=>Math.floor((sc(a)-10)/2);
+const svv=a=>md(a)+(S.sv[a]?pb():0)+bonus('sauv');
+const skv=i=>md(SK[i][1])+(S.sk[i]||0)*pb();
+const pvmax=()=>(+S.combat.pvmax||0)+bonus('pvmax')+bonus('pvniv')*lvl();
+const ca=()=>{const c=S.combat,d=md('dex');return (+c.caBase||0)+(c.caDex=='oui'?d:c.caDex=='max2'?Math.min(2,d):0)+(c.bouclier?2:0)+bonus('ca')};
+const ini=()=>md('dex')+bonus('init');
+const hit=a=>md(a.car)+(a.maitrise?pb():0)+bonus('attaque');
+const dmod=a=>md(a.car)+bonus('degats');
+const D=()=>{const d={ca:ca(),init:fmt(ini()),vit:((+S.combat.vit||0)+bonus('vitesse'))+' m',pb:fmt(pb()),pp:10+skv(11),pvtxt:`${S.combat.pv}/${pvmax()}`,tmp:+S.combat.tmp||0,gold:(+S.bourse.po||0).toLocaleString('fr-FR')+' po',tmpl:+S.combat.tmp?`+${+S.combat.tmp} temporaires`:'',hchip:`${S.combat.pv}/${pvmax()}${+S.combat.tmp?' +'+(+S.combat.tmp):''}`,pvmax:pvmax(),
+ dd:8+pb()+md(S.magie.car),atks:fmt(pb()+md(S.magie.car)),dvl:`${S.combat.dvRest} × ${S.combat.dv}`};
+ AB.forEach(([k])=>{d['mod.'+k]=fmt(md(k));d['sv.'+k]=fmt(svv(k));d['sc.'+k]=bonus(k)?`score ${sc(k)} (${fmt(bonus(k))})`:''});
+ SK.forEach((_,i)=>d['sk.'+i]=fmt(skv(i)));
+ S.att.forEach((a,i)=>{d['hit.'+i]='Attaque '+fmt(hit(a));const m=dmod(a);d['dmg.'+i]='Dégâts '+(a.des||'0')+(m?fmt(m).replace('−','-'):'')});return d};
+const refresh=()=>{const d=D();$$('[data-d]').forEach(e=>e.textContent=d[e.dataset.d]??'');
+ {const pv=Math.max(0,+S.combat.pv||0),tp=Math.max(0,+S.combat.tmp||0),sc=Math.max(1,d.pvmax,pv+tp);$$('.mpv').forEach(e=>e.style.width=pv/sc*100+'%');$$('.mtp').forEach(e=>e.style.width=tp/sc*100+'%')}
+ const b=$('#hpbar');if(b){const pv=Math.max(0,+S.combat.pv||0),tp=Math.max(0,+S.combat.tmp||0),sc=Math.max(1,d.pvmax,pv+tp);b.style.width=pv/sc*100+'%';$('#tmpbar').style.width=tp/sc*100+'%'}
+ const j=$('#json');if(j)j.value=JSON.stringify(S,null,2);save()};
+
+/* rendering */
+const pips=(n,max,attr,cls='')=>Array.from({length:max},(_,j)=>`<button class="pip ${cls} ${j<n?'on':''}" ${attr}="${j}" aria-label="${j+1}"></button>`).join('');
+/* liste déroulante avec option « Autre… » qui ouvre un champ libre */
+const pick=(path,opts,label,free=true)=>{const v=get(path)??'',list=opts.map(o=>Array.isArray(o)?o:[o,o]);
+ const known=list.some(([x])=>String(x)==String(v)),other=free&&(UI.other[path]||(!known&&v!==''));
+ return `<label>${label}<select data-pick="${path}">${list.map(([x,t])=>`<option value="${esc(x)}" ${!other&&String(x)==String(v)?'selected':''}>${esc(t)}</option>`).join('')}${free?`<option value="__autre" ${other?'selected':''}>Autre…</option>`:''}</select>${other?`<input data-k="${path}" value="${esc(v)}" placeholder="Précisez">`:''}</label>`};
+const R0={head:()=>pick('id.race',[['','—'],...RACES],'Espèce')+pick('id.classe',[['','—'],...Object.keys(CL)],'Classe')+pick('id.niveau',Array.from({length:20},(_,i)=>i+1),'Niveau',false)+pick('id.hist',[['','—'],...HIST],'Historique')+pick('id.align',[['','—'],...ALIGN],'Alignement')};
+const R={
+stats:()=>`<div class="card"><h2>Caractéristiques</h2><p class="hint">Touchez un modificateur pour faire un test, le rond pour la maîtrise des sauvegardes.</p>
+ <div class="abil">${AB.map(([k,n])=>`<div class="ab"><span class="n">${n}</span><button class="mod" data-roll="ab:${k}" data-d="mod.${k}" aria-label="Test de ${n}"></button>
+ <input type="number" inputmode="numeric" data-k="car.${k}" value="${esc(S.car[k])}" aria-label="Score de ${n}"><small class="note" data-d="sc.${k}"></small>
+ <div class="svrow"><button class="pip ${S.sv[k]?'on':''}" data-tog="sv.${k}" aria-label="Maîtrise de la sauvegarde de ${n}"></button><button class="svb" data-roll="sv:${k}">Sauv. <b data-d="sv.${k}"></b></button></div></div>`).join('')}</div></div>
+ <div class="card"><h2>Compétences</h2><p class="hint">Rond plein : maîtrise. Rond cerclé : expertise. Perception passive : <b data-d="pp"></b>.</p><ul class="skills">${SK.map(([n,a],i)=>`<li><button class="pip p${S.sk[i]||0}" data-cyc="${i}" aria-label="Maîtrise ${n}"></button><span>${n} <small>${A3[a]}</small></span><button class="bon" data-roll="sk:${i}" data-d="sk.${i}"></button></li>`).join('')}</ul></div>`,
+combat:()=>{const c=S.combat;return `<div class="card full"><div class="big"><div><small>CA</small><b data-d="ca"></b></div><button data-roll="init"><small>Initiative</small><b data-d="init"></b></button><div><small>Vitesse</small><b data-d="vit"></b></div><div><small>Maîtrise</small><b data-d="pb"></b></div></div>
+ <div class="g2">${pick('combat.armure',[...AR.map(a=>[a[0],`${a[0]} (${a[1]}${a[2]=='oui'?' + DEX':a[2]=='max2'?' + DEX max 2':''})`]),['Personnalisée','Personnalisée']],'Armure',false)}
+ ${c.armure=='Personnalisée'?`<label>CA de base<input type="number" inputmode="numeric" data-k="combat.caBase" value="${esc(c.caBase)}"></label>
+ <label>Ajout de la Dextérité<select data-k="combat.caDex">${[['oui','Complet'],['max2','Max +2'],['non','Aucun']].map(([v,t])=>`<option value="${v}" ${c.caDex==v?'selected':''}>${t}</option>`).join('')}</select></label>`:''}
+ <label class="chk"><input type="checkbox" data-k="combat.bouclier" ${c.bouclier?'checked':''}>Bouclier (+2)</label>
+ <label>Vitesse de base (m)<input type="number" inputmode="numeric" data-k="combat.vit" value="${esc(c.vit)}"></label></div></div>
+ <div class="card"><h2>Points de vie</h2>
+ <div class="hpc"><button class="step" data-hp="-1" aria-label="Retirer 1 PV">−</button><div class="hpv"><span data-d="pvtxt"></span><em class="tmpl" data-d="tmpl"></em><small id="hpd"></small></div><button class="step" data-hp="1" aria-label="Ajouter 1 PV">+</button></div>
+ <div class="bar"><i id="hpbar"></i><i id="tmpbar"></i></div>
+ <div class="quick">${[-10,-5,5,10].map(v=>`<button data-hp="${v}" class="${v<0?'neg':'pos'}">${v>0?'+':'−'}${Math.abs(v)}</button>`).join('')}</div>
+ <div class="tmpr"><span>PV temporaires</span><div class="mini"><button data-tmp="-1" aria-label="Retirer 1 PV temporaire">−</button><b data-d="tmp"></b><button data-tmp="1" aria-label="Ajouter 1 PV temporaire">+</button></div></div>
+ <details class="set" ${UI.hpset?'open':''}><summary>Réglages : PV max et dé de vie</summary><div class="g2"><label>PV max de base<input type="number" inputmode="numeric" data-k="combat.pvmax" value="${esc(c.pvmax)}"></label>${pick('combat.dv',['d6','d8','d10','d12'],'Dé de vie',false)}</div></details>
+ <div class="sub"><span>Dés de vie <b data-d="dvl"></b></span><div class="row"><button class="btn sm" data-act="dv">Dépenser un dé</button><button class="btn sm" data-act="rest">Repos long</button></div></div>
+ <div class="sub"><span>Contre la mort</span><div class="dsg"><span class="ds">Réussites ${pips(c.ok,3,'data-ok')}</span><span class="ds">Échecs ${pips(c.ko,3,'data-ko','ko')}</span></div><button class="btn sm" data-act="death">Lancer le jet</button></div></div>
+ <div class="card"><h2>Attaques</h2>${S.att.map((a,i)=>`<div class="item"><div class="row"><input data-k="att.${i}.nom" value="${esc(a.nom)}" aria-label="Nom de l'arme" placeholder="Nom">
+ <select data-wpn="${i}" aria-label="Remplir depuis une arme" style="flex:1 1 140px;width:auto"><option value="">Arme type…</option>${WP.map((w,j)=>`<option value="${j}">${esc(w[0])}</option>`).join('')}</select></div>
+ <div class="g3"><label>Carac.<select data-k="att.${i}.car">${AB.map(([k])=>`<option value="${k}" ${a.car==k?'selected':''}>${A3[k]}</option>`).join('')}</select></label>${pick(`att.${i}.des`,DES,'Dés')}${pick(`att.${i}.type`,[['','—'],...DMG],'Type')}</div>
+ <label class="chk"><input type="checkbox" data-k="att.${i}.maitrise" ${a.maitrise?'checked':''}>Maîtrise</label>
+ <div class="row"><button class="btn pri" data-roll="hit:${i}" data-d="hit.${i}"></button><button class="btn" data-roll="dmg:${i}" data-d="dmg.${i}"></button><button class="btn sm danger" data-act="delatt:${i}">Retirer</button></div></div>`).join('')||'<p class="hint">Aucune attaque.</p>'}
+ <button class="btn" data-act="addatt">Ajouter une attaque</button><p class="note">Après un 20 naturel, le jet de dégâts suivant double les dés.</p></div>`},
+magie:()=>`<div class="card full"><h2>Capacités et objets</h2><p class="hint">Les effets s'appliquent à la fiche quand la capacité est active. Clés : <code>ca</code> <code>init</code> <code>vitesse</code> <code>pvmax</code> <code>pvniv</code> <code>sauv</code> <code>attaque</code> <code>degats</code> <code>for</code>…<code>cha</code>, ex. <code>ca+1, sauv+1</code>.</p>
+ ${S.capa.map((c,i)=>`<div class="item ${c.on?'':'off'}"><div class="row"><label class="chk"><input type="checkbox" data-k="capa.${i}.on" data-re ${c.on?'checked':''}>Active</label><input data-k="capa.${i}.nom" value="${esc(c.nom)}" aria-label="Nom" placeholder="Nom"></div>
+ <label>Effets<input data-k="capa.${i}.eff" value="${esc(c.eff)}" placeholder="ex. ca+1"></label><textarea data-k="capa.${i}.desc" aria-label="Description">${esc(c.desc)}</textarea>
+ <div><button class="btn sm danger" data-act="delcap:${i}">Retirer</button></div></div>`).join('')}<button class="btn" data-act="addcap">Ajouter une capacité</button></div>
+ <div class="card"><h2>Incantation</h2><div class="g2" style="margin-top:0"><label>Caractéristique<select data-k="magie.car">${AB.map(([k,n])=>`<option value="${k}" ${S.magie.car==k?'selected':''}>${n}</option>`).join('')}</select></label>
+ <div class="big" style="grid-template-columns:1fr 1fr"><div><small>DD</small><b data-d="dd"></b></div><button data-roll="spell"><small>Attaque</small><b data-d="atks"></b></button></div></div>
+ <h2 style="margin-top:16px">Emplacements</h2><div class="slots">${S.magie.slots.map((s,l)=>`<div class="slot"><span>Niv. ${l+1}</span><input type="number" inputmode="numeric" min="0" max="9" data-k="magie.slots.${l}.max" data-re value="${esc(s.max)}" aria-label="Emplacements de niveau ${l+1}"><div class="spips">${pips(s.used,Math.min(9,+s.max||0),'data-slot-'+l)}</div></div>`).join('')}</div>
+ <p class="note">Losange plein : emplacement dépensé.</p></div>
+ <div class="card"><h2>Sorts et notes</h2><label>Sorts préparés<textarea data-k="magie.sorts">${esc(S.magie.sorts)}</textarea></label><label style="margin-top:10px">Notes<textarea data-k="notes">${esc(S.notes)}</textarea></label></div>`,
+equip:()=>`<div class="card"><h2>Bourse</h2>
+ <div class="hpc"><button class="step" data-gold="-1" aria-label="Retirer 1 po">−</button><div class="gold"><span class="coin c-po" aria-hidden="true"></span><b data-d="gold"></b></div><button class="step" data-gold="1" aria-label="Ajouter 1 po">+</button></div>
+ <div class="tx"><input id="txv" type="number" inputmode="numeric" min="1" placeholder="Montant en po" aria-label="Montant en pièces d'or">
+ <div class="txr2"><button class="btn" data-act="gain">Gagner</button><button class="btn pri" data-act="spend">Dépenser</button></div></div></div>
+ <div class="card"><h2>Équipement</h2><textarea data-k="equip" style="min-height:220px" aria-label="Équipement">${esc(S.equip)}</textarea></div>`,
+fichier:()=>`<div class="card full"><h2>Apparence</h2><div class="swatches">${Object.entries(SKINS).map(([k,s])=>`<button class="sw ${S.skin==k?'on':''}" data-skinbtn="${k}" style="background:${s[1]}">${s[0]}</button>`).join('')}</div>
+ <div class="row" style="margin-top:12px"><button class="btn" data-act="avatar">${S.avatar?'Changer l\'avatar':'Ajouter un avatar'}</button>${S.avatar?'<button class="btn danger" data-act="noavatar">Retirer l\'avatar</button>':''}</div>
+ <p class="note">Le thème et l'avatar sont enregistrés avec la fiche et repris dans le PDF.</p></div>
+ <div class="card"><h2>Exporter</h2><textarea id="json" readonly style="min-height:200px;font-size:13px;font-family:ui-monospace,monospace" aria-label="Fiche au format JSON"></textarea>
+ <div class="row" style="margin-top:8px"><button class="btn pri" data-act="pdf">PDF A4</button><button class="btn" data-act="copy">Copier le JSON</button><button class="btn" data-act="dl">Télécharger le JSON</button></div>
+ <p class="note">Le PDF A4 est vectoriel : texte net et sélectionnable, prêt à imprimer.</p></div>
+ <div class="card"><h2>Importer</h2><label>Fichier .json<input type="file" id="file" accept=".json,application/json"></label>
+ <label style="margin-top:10px">Ou collez un JSON<textarea id="paste"></textarea></label><div class="row" style="margin-top:8px"><button class="btn pri" data-act="load">Charger</button></div>
+ <h2 style="margin-top:18px">Personnage</h2><div class="row"><button class="btn danger" data-act="new">Nouveau personnage</button><button class="btn" data-act="sample">Charger l'exemple</button></div>
+ <p id="fmsg" aria-live="polite"></p><p class="note">La fiche est sauvegardée automatiquement dans ce navigateur. Exemple : Isolde, paladine de niveau 3 inventée pour la démo.</p></div>`};
+const renderAll=()=>{for(const t in R){const el=$('#t-'+t);el.classList.toggle('on',UI.tab==t);if(UI.tab==t)el.innerHTML=R[t]()}
+ $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab==UI.tab));$$('[data-adv]').forEach(b=>b.classList.toggle('on',b.dataset.adv==UI.adv));
+ if(!SKINS[S.skin])S.skin='royal';document.documentElement.dataset.skin=S.skin;$('#idrow').innerHTML=R0.head();
+ if(scene.k!=S.skin){scene.k=S.skin;$('#scene').innerHTML=SCENE[S.skin]()}
+ const av=$('#avatar'),ok=/^data:image\/(jpeg|png|webp);base64,/.test(S.avatar||'');av.innerHTML=ok?`<img src="${esc(S.avatar)}" alt="">`:esc((S.id.nom||'?').trim().charAt(0).toUpperCase()||'?');
+ $('.top .name').value=S.id.nom;refresh()};
+/* paysages du bandeau, dessinés en SVG (blanc/noir translucide pour suivre la couleur du thème) */
+const scene={k:''},sv=b=>`<svg viewBox="0 0 600 150" preserveAspectRatio="xMidYMax slice">${b}</svg>`,
+ W0='rgba(255,255,255,',K0='rgba(0,0,0,',hs=i=>Math.abs(Math.sin(i*12.9898)*43758.5453)%1;
+const SCENE={
+ royal:()=>{let b=`<circle cx="470" cy="45" r="22" fill="${W0}.12)"/>`;const tw=[[40,70],[130,95],[250,120],[370,85],[480,105],[560,75]];
+  b+=`<rect x="0" y="118" width="600" height="32" fill="${K0}.22)"/>`;for(let x=0;x<600;x+=16)b+=`<rect x="${x}" y="110" width="9" height="9" fill="${K0}.22)"/>`;
+  tw.forEach(([x,h])=>{b+=`<rect x="${x-14}" y="${150-h}" width="28" height="${h}" fill="${K0}.28)"/><polygon points="${x-18},${150-h} ${x},${150-h-26} ${x+18},${150-h}" fill="${K0}.32)"/><line x1="${x}" y1="${150-h-26}" x2="${x}" y2="${150-h-44}" stroke="${W0}.35)" stroke-width="1.5"/><polygon points="${x},${150-h-44} ${x+16},${150-h-39} ${x},${150-h-34}" fill="${W0}.35)"/><rect x="${x-3}" y="${160-h}" width="6" height="10" rx="3" fill="${W0}.18)"/>`});return sv(b)},
+ foret:()=>{let b=`<circle cx="500" cy="40" r="20" fill="${W0}.14)"/>`;[[0.18,34,60],[0.3,26,40]].forEach(([o,st,base],r)=>{for(let x=-10;x<620;x+=st){const h=base+hs(x+r*7)*45,y=150-h;
+  b+=`<polygon points="${x},${y} ${x+st*.7},${y+h*.45} ${x+st*.35},${y+h*.45} ${x+st*.85},${y+h*.8} ${x-st*.85},${y+h*.8} ${x-st*.35},${y+h*.45} ${x-st*.7},${y+h*.45}" fill="${K0}${o})"/><rect x="${x-3}" y="${y+h*.8}" width="6" height="${h*.2}" fill="${K0}${o})"/>`}});return sv(b)},
+ marin:()=>{let b=`<circle cx="120" cy="60" r="26" fill="${W0}.14)"/><path d="M430 92 l40 0 l-6 10 l-28 0z M450 92 l0 -38 l18 30z" fill="${K0}.3)"/>`;
+  [[96,7,.1],[110,6,.14],[126,5,.2]].forEach(([y,a,o],k)=>{let d=`M0 ${y}`;for(let x=0;x<=600;x+=10)d+=` L${x} ${(y+a*Math.sin(x/38+k*1.7)).toFixed(1)}`;b+=`<path d="${d} L600 150 L0 150Z" fill="${W0}${o})"/>`});return sv(b)},
+ montagne:()=>{let b=`<circle cx="90" cy="38" r="18" fill="${W0}.16)"/>`;[[[0,150],[70,80],[140,120],[230,40],[330,115],[420,60],[520,110],[600,70],[600,150]],[[0,150],[40,120],[120,90],[200,135],[300,85],[390,130],[470,95],[560,128],[600,110],[600,150]]].forEach((pts,r)=>{
+  b+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${K0}${r?.32:.18})"/>`;if(!r)pts.slice(1,-1).forEach(([x,y])=>{if(y<90)b+=`<polygon points="${x},${y} ${x+12},${y+14} ${x+4},${y+11} ${x-3},${y+16} ${x-12},${y+14}" fill="${W0}.55)"/>`})});return sv(b)}};
+
+/* dice */
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n+1;
+const vdHtml=v=>v==null?'':`<span class="vd ${v?'ok':'ko'}">${v?'Réussi':'Raté'}</span>`;
+const show=(label,total,det,cls='',v=null)=>{$('#res').textContent=total;$('#rlab').innerHTML=`${vdHtml(v)}${esc(label)} : ${total}`;$('#rdet').textContent=det;
+ const d=$('#die');d.className='die '+cls;void d.offsetWidth;d.classList.add('spin');
+ LOG.unshift({label,total,det,cls,v});LOG.length=Math.min(LOG.length,30);
+ $('#log').innerHTML=LOG.map(l=>`<li class="${l.cls}"><span>${esc(l.label)}${vdHtml(l.v)}</span><small>${esc(l.det)}</small><b>${l.total}</b></li>`).join('')};
+const target=()=>{const v=+$('#dd').value;return v>0?v:null};
+const d20=(label,b,atk=false)=>{const a=rnd(20),c=rnd(20);let n=a,det=''+a;
+ if(UI.adv=='adv'){n=Math.max(a,c);det=`${a} et ${c}, avantage`}else if(UI.adv=='dis'){n=Math.min(a,c);det=`${a} et ${c}, désavantage`}
+ const t=target(),tot=n+b;let v=null;if(t)v=atk?(n==20||(n!=1&&tot>=t)):tot>=t;
+ const cls=v==null?(n==20?'crit':n==1?'fumble':''):(v?'crit':'fumble');
+ show(label,tot,`d20 (${det}) ${fmt(b)}${t?` contre ${atk?'CA':'DD'} ${t}`:''}${n==20?(atk?' · coup critique':' · 20 naturel'):n==1?(atk?' · échec automatique':' · 1 naturel'):''}`,cls,v);return n};
+const roll=(expr,label,extra=0,crit=false)=>{const s=String(expr).replace(/\s+/g,'').toLowerCase()||'0';
+ if(!/^[+-]?(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/.test(s)){$('#rlab').textContent='Formule invalide';$('#rdet').textContent='Exemples : 1d20+5, 2d6+3, 4d6-1';return}
+ let tot=0;const parts=[];for(const t of s.match(/[+-]?(\d*d\d+|\d+)/g)){const sg=t[0]=='-'?-1:1,b=t.replace(/^[+-]/,'');
+  if(b.includes('d')){let[n,f]=b.split('d');n=Math.min(100,+n||1)*(crit?2:1);f=Math.max(2,Math.min(1000,+f));const r=Array.from({length:n},()=>rnd(f));tot+=sg*r.reduce((x,y)=>x+y,0);parts.push(`${sg<0?'−':''}${n}d${f} [${r.join(', ')}]`)}
+  else{tot+=sg*+b;parts.push(fmt(sg*+b))}}
+ tot+=extra;if(extra)parts.push(fmt(extra));show(label,tot,parts.join(' ')+(crit?' · critique':''),crit?'crit':'');return tot};
+
+/* events */
+document.addEventListener('input',e=>{const el=e.target,k=el.dataset.k;
+ if(el.id=='skin'){S.skin=el.value;renderAll();return}
+ if(el.dataset.pick){const p=el.dataset.pick,v=el.value;
+  if(v=='__autre'){UI.other[p]=true;set(p,'')}else{UI.other[p]=false;set(p,p=='id.niveau'?+v:v);
+   if(p=='id.classe'&&CL[v]){S.combat.dv=CL[v][0];if(CL[v][1])S.magie.car=CL[v][1]}
+   if(p=='combat.armure'){const a=AR.find(x=>x[0]==v);if(a){S.combat.caBase=a[1];S.combat.caDex=a[2]}}}
+  renderAll();if(v=='__autre')document.querySelector(`input[data-k="${p}"]`)?.focus();return}
+ if(el.dataset.wpn){const w=WP[+el.value],a=S.att[+el.dataset.wpn];if(w&&a)Object.assign(a,{nom:w[0],des:w[1],type:w[2],car:w[3]});renderAll();return}
+ if(!k)return;
+ set(k,el.type=='checkbox'?el.checked:el.type=='number'?(el.value===''?0:+el.value):el.value);
+ if('re' in el.dataset)renderAll();else refresh()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ds=b.dataset,c=S.combat;
+ if(ds.tab){UI.tab=ds.tab;renderAll();if(b.id=='filebtn')$('.layout').scrollIntoView({block:'start'});return}
+ if(ds.hp){if(skipClick){skipClick=false;return}hpChange(+ds.hp);return}
+ if(ds.gold){if(skipClick){skipClick=false;return}S.bourse.po=Math.max(0,(+S.bourse.po||0)+ +ds.gold);refresh();return}
+ if(ds.tmp){S.combat.tmp=Math.max(0,(+S.combat.tmp||0)+ +ds.tmp);refresh();return}
+ if(ds.ddq!=null){$('#dd').value=ds.ddq;return}
+ if(ds.act=='death'){const n=rnd(20),c=S.combat;let r;
+  if(n==20){c.pv=Math.max(1,c.pv);c.ok=0;c.ko=0;r='20 naturel : vous reprenez conscience avec 1 PV'}
+  else if(n==1){c.ko=Math.min(3,c.ko+2);r='1 naturel : deux échecs'}
+  else if(n>=10){c.ok=Math.min(3,c.ok+1);r='Réussite'}else{c.ko=Math.min(3,c.ko+1);r='Échec'}
+  if(c.ok>=3&&n!=20)r+=' · stabilisé';if(c.ko>=3)r+=' · le personnage meurt';
+  show('Jet contre la mort',n,`d20 (${n}) contre DD 10 · ${r}`,n>=10?'crit':'fumble',n>=10);renderAll();return}
+ if(ds.skinbtn){S.skin=ds.skinbtn;renderAll();return}
+ if(b.id=='avatar'||ds.act=='avatar'){$('#avfile').click();return}
+ if(ds.act=='noavatar'){S.avatar='';renderAll();return}
+ if(b.id=='fs'){const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;
+  const fail=()=>{$('#rlab').textContent='Plein écran indisponible';$('#rdet').textContent='Ce navigateur ou cet aperçu le refuse'};
+  try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=rq.call(el);r?.catch?.(fail)}}catch(err){fail()}return}
+ if(ds.adv){UI.adv=ds.adv;renderAll();return}
+ if(ds.die){ds.die=='20'?d20('d20',0):roll('1d'+ds.die,'d'+ds.die);return}
+ if(ds.tog){set(ds.tog,get(ds.tog)?0:1);renderAll();return}
+ if(ds.cyc){S.sk[ds.cyc]=((S.sk[ds.cyc]||0)+1)%3;renderAll();return}
+ if(ds.ok!=null||ds.ko!=null){const k=ds.ok!=null?'ok':'ko',n=+ds[k]+1;c[k]=c[k]==n?n-1:n;renderAll();return}
+ const sl=Object.keys(ds).find(x=>x.startsWith('slot'));if(sl){const s=S.magie.slots[+sl.slice(4)],j=+ds[sl];s.used=j<s.used?j:j+1;renderAll();return}
+ if(ds.roll){const[t,a]=ds.roll.split(':');const nm=k=>AB.find(x=>x[0]==k)[1];
+  if(t=='ab')d20('Test de '+nm(a),md(a));else if(t=='sv')d20('Sauvegarde de '+nm(a),svv(a));else if(t=='sk')d20(SK[a][0],skv(a));
+  else if(t=='init')d20('Initiative',ini());else if(t=='spell')d20('Attaque de sort',pb()+md(S.magie.car),true);
+  else if(t=='hit'){const at=S.att[a];lastCrit[a]=d20((at.nom||'Arme')+', attaque',hit(at),true)==20}
+  else if(t=='dmg'){const at=S.att[a];roll(at.des||'0',(at.nom||'Arme')+', dégâts'+(at.type?' '+at.type:''),dmod(at),!!lastCrit[a]);lastCrit[a]=false}return}
+ const[act,i]=(ds.act||'').split(':');const msg=t=>{const m=$('#fmsg');if(m)m.textContent=t};
+ switch(act){
+  case'gain':case'spend':{const v=Math.floor(Math.abs(+$('#txv').value||0));if(!v)return;const g=+S.bourse.po||0;
+   if(act=='spend'&&v>g){note('Bourse',`Pas assez d'or : ${g} po pour ${v} po`);return}
+   S.bourse.po=act=='gain'?g+v:g-v;note('Bourse',`${act=='gain'?'+':'−'}${v} po · reste ${S.bourse.po} po`);$('#txv').value='';refresh();break}
+  case'dv':{if(c.dvRest<1){$('#rlab').textContent='Plus de dés de vie';$('#rdet').textContent='Un repos long en rend la moitié';return}
+   c.dvRest--;const h=Math.max(0,roll('1'+(String(c.dv).match(/d\d+/)?.[0]||'d8'),'Dé de vie',md('con')));c.pv=Math.min(pvmax(),c.pv+h);renderAll();break}
+  case'rest':c.pv=pvmax();c.tmp=0;c.ok=0;c.ko=0;S.magie.slots.forEach(s=>s.used=0);c.dvRest=Math.min(lvl(),c.dvRest+Math.max(1,Math.floor(lvl()/2)));
+   $('#rlab').textContent='Repos long';$('#rdet').textContent='PV, emplacements et dés de vie récupérés';renderAll();break;
+  case'addatt':S.att.push({nom:'',car:'for',maitrise:true,des:'1d6',type:''});renderAll();break;
+  case'delatt':S.att.splice(+i,1);renderAll();break;
+  case'addcap':S.capa.push({nom:'',desc:'',eff:'',on:true});renderAll();break;
+  case'delcap':S.capa.splice(+i,1);renderAll();break;
+  case'copy':{const j=$('#json');navigator.clipboard.writeText(j.value).then(()=>msg('JSON copié dans le presse-papiers.'),()=>{j.select();msg('Copie refusée : le texte est sélectionné, copiez-le à la main.')});break}
+  case'dl':saveFile(slug()+'.json',JSON.stringify(S,null,2)).then(r=>msg(saveMsg(r)),()=>msg('Téléchargement indisponible ici, utilisez Copier.'));break;
+  case'load':load($('#paste').value);break;
+  case'pdf':msg('Préparation du PDF…');pdf().then(r=>msg(saveMsg(r)),()=>msg('Impossible de générer le PDF (connexion au CDN ?).'));break;
+  case'new':b.textContent='Confirmer : tout effacer ?';b.dataset.act='newok';setTimeout(()=>{if(b.isConnected){b.textContent='Nouveau personnage';b.dataset.act='new'}},4000);break;
+  case'newok':S=blank();UI.tab='stats';renderAll();break;
+  case'sample':S=sample();renderAll();msg('Exemple chargé.');break}
+});
+/* PV : compteur avec cumul affiché quelques secondes, maintien du doigt pour répéter */
+let hpAcc=0,hpTimer,holdT,holdI,skipClick=false;
+const hpChange=v=>{const c=S.combat;let dead=c.ok||c.ko;
+ if(v<0){const d=-v,ft=Math.min(+c.tmp||0,d);c.tmp=(+c.tmp||0)-ft;c.pv=Math.max(0,c.pv-(d-ft))}
+ else{c.pv=Math.min(pvmax(),c.pv+v);if(c.pv>0){c.ok=0;c.ko=0}}
+ hpAcc+=v;clearTimeout(hpTimer);hpTimer=setTimeout(()=>{hpAcc=0;const h=$('#hpd');if(h)h.textContent=''},2500);
+ if(dead&&!c.ok&&!c.ko)renderAll();else refresh();
+ const h=$('#hpd');if(h){h.className=hpAcc<0?'neg':'pos';h.textContent=(hpAcc?fmt(hpAcc):'')+(c.pv==0?' · à terre':'')}};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.step');if(!b)return;skipClick=false;
+ holdT=setTimeout(()=>{skipClick=true;holdI=setInterval(()=>{if(b.dataset.hp)hpChange(+b.dataset.hp);else{S.bourse.po=Math.max(0,(+S.bourse.po||0)+ +b.dataset.gold);refresh()}},110)},450)});
+['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,()=>{clearTimeout(holdT);clearInterval(holdI)},true));
+document.addEventListener('toggle',e=>{if(e.target.matches?.('details.set'))UI.hpset=e.target.open},true);
+/* bourse : dépense avec monnaie rendue */
+const note=(l,d)=>{$('#rlab').textContent=l;$('#rdet').textContent=d};
+/* PDF A4 (vectoriel, jsPDF chargé à la demande) */
+const slug=()=>(S.id.nom||'personnage').replace(/œ/g,'oe').replace(/æ/g,'ae').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').toLowerCase();
+const pdf=async()=>{if(!window.jspdf)await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=ko;document.head.append(s)});
+ const p=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,M=12,d=D(),[,,C1,C2]=SKINS[S.skin]||SKINS.royal;
+ const T=s=>String(s??'').replace(/−/g,'-').replace(/œ/g,'oe').replace(/Œ/g,'OE').replace(/[’‘]/g,"'").replace(/[–—]/g,'-').replace(/[^\x00-\xFF]/g,'');
+ const ink=()=>p.setTextColor(27,26,31),mut=()=>p.setTextColor(93,91,102),f=(st,sz)=>{p.setFont('helvetica',st);p.setFontSize(sz)};
+ const box=(x,y,w,h,t)=>{p.setDrawColor(205,200,203);p.setLineWidth(.3);p.roundedRect(x,y,w,h,2,2);if(t){p.setFont('times','bold');p.setFontSize(11);p.setTextColor(...C1);p.text(T(t),x+3,y+5.5)}};
+ const dot=(x,y,on,lv=on?1:0)=>{p.setDrawColor(...C2);p.setFillColor(...C2);p.circle(x,y,1.1,on?'F':'S');if(lv==2)p.circle(x,y,1.9,'S')};
+ p.setFillColor(...C1);p.rect(0,0,W,30,'F');p.setTextColor(255);p.setFont('times','bold');p.setFontSize(22);p.text(T(S.id.nom||'Sans nom'),M,15);
+ if(/^data:image\/jpeg;base64,/.test(S.avatar||'')){const r=12,cx=W-M-r,cy=15;p.saveGraphicsState();p.circle(cx,cy,r,null);p.clip();p.discardPath();p.addImage(S.avatar,'JPEG',cx-r,cy-r,2*r,2*r);p.restoreGraphicsState();p.setDrawColor(255);p.setLineWidth(.8);p.circle(cx,cy,r,'S')}
+ f('normal',10);p.setTextColor(255);p.text(T([S.id.race,S.id.classe&&`${S.id.classe} niveau ${lvl()}`,S.id.hist,S.id.align].filter(Boolean).join('   |   ')),M,23);
+ const sum=[['Classe d\'armure',d.ca],['PV max',d.pvmax],['Initiative',d.init],['Vitesse',d.vit],['Maîtrise',d.pb],['Perception passive',d.pp]],bw=(W-2*M-15)/6;
+ sum.forEach(([l,v],i)=>{const x=M+i*(bw+3);box(x,35,bw,16);mut();f('normal',7.5);p.text(T(l),x+bw/2,40,{align:'center'});ink();f('bold',14);p.text(T(v),x+bw/2,47.5,{align:'center'})});
+ let y0=57;AB.forEach(([k,n],i)=>{const y=y0+i*24;box(M,y,40,21);mut();f('normal',8);p.text(T(n),M+20,y+5,{align:'center'});ink();f('bold',17);p.text(T(fmt(md(k))),M+20,y+13,{align:'center'});mut();f('normal',8);p.text('score '+sc(k),M+20,y+18,{align:'center'})});
+ const x2=M+44,w2=66;box(x2,y0,w2,39,'Sauvegardes');AB.forEach(([k,n],i)=>{const y=y0+12+i*4.8;dot(x2+4,y-1,!!S.sv[k]);ink();f('normal',9);p.text(T(n),x2+7,y);f('bold',9);p.text(T(fmt(svv(k))),x2+w2-3,y,{align:'right'})});
+ const ys=y0+42;box(x2,ys,w2,99,'Compétences');SK.forEach(([n,a],i)=>{const y=ys+12+i*4.85,l=S.sk[i]||0;dot(x2+4,y-1,l>0,l);ink();f('normal',9);p.text(T(n),x2+7.5,y);mut();f('normal',7);p.text(A3[a],x2+7.5+p.getTextWidth(T(n))*9/7+2,y);ink();f('bold',9);p.text(T(fmt(skv(i))),x2+w2-3,y,{align:'right'})});
+ const x3=M+114,w3=W-M-x3;let y=y0;const ah=10+Math.max(1,S.att.length)*9.5;box(x3,y,w3,ah,'Attaques');
+ S.att.forEach((a,i)=>{const yy=y+12+i*9.5,m=dmod(a);ink();f('bold',9);p.text(T(a.nom||'Arme'),x3+3,yy);f('normal',8.5);mut();p.text(T(`Att. ${fmt(hit(a))}   Dégâts ${a.des||'0'}${m?fmt(m):''} ${a.type||''}`),x3+3,yy+4.2)});
+ if(!S.att.length){mut();f('normal',8.5);p.text('Aucune attaque',x3+3,y+12)}
+ y+=ah+3;box(x3,y,w3,30,'Points de vie');ink();f('normal',9);p.text(T(`Maximum ${d.pvmax}`),x3+3,y+12);p.text('Actuels',x3+3,y+19);p.text('Temporaires',x3+3+w3/2,y+19);
+ p.setDrawColor(205,200,203);p.line(x3+16,y+19.5,x3+w3/2-2,y+19.5);p.line(x3+w3/2+22,y+19.5,x3+w3-3,y+19.5);p.text(T(`Dés de vie : ${S.combat.dvRest} × ${S.combat.dv}`),x3+3,y+26);
+ y+=33;const sl=S.magie.slots.filter(s=>+s.max>0),ih=18+Math.max(1,sl.length)*5;box(x3,y,w3,ih,'Incantation');ink();f('normal',9);p.text(T(`${A3[S.magie.car]}   DD ${d.dd}   Attaque ${d.atks}`),x3+3,y+12);
+ S.magie.slots.forEach((s,l)=>{if(!(+s.max>0))return;const yy=y+18+sl.indexOf(s)*5;ink();f('normal',8.5);p.text(`Niv. ${l+1}`,x3+3,yy);for(let j=0;j<Math.min(9,s.max);j++)dot(x3+17+j*4,yy-1,j<s.used)});
+ if(!sl.length){mut();f('normal',8.5);p.text('Aucun emplacement',x3+3,y+18)}
+ let yb=Math.max(y0+141,y+ih)+8;const need=h=>{if(yb+h>285){p.addPage();yb=16}};
+ const head=t=>{need(10);p.setFont('times','bold');p.setFontSize(12);p.setTextColor(...C1);p.text(T(t),M,yb);p.setDrawColor(...C1);p.line(M,yb+1.5,W-M,yb+1.5);yb+=7};
+ const para=(t,sz=9)=>{f('normal',sz);mut();for(const l of p.splitTextToSize(T(t),W-2*M)){need(5);p.text(l,M,yb);yb+=4.2}};
+ if(S.capa.length){head('Capacités et objets');S.capa.forEach(c=>{need(10);ink();f('bold',9.5);const nm=T(c.nom||'Sans nom')+(c.on?'':' (inactive)');p.text(nm,M,yb);const nw=p.getTextWidth(nm);
+  if(c.eff){p.setTextColor(...C2);f('normal',8.5);p.text(T(c.eff),M+nw+3,yb)}yb+=4.5;if(c.desc)para(c.desc);yb+=2})}
+ {head('Équipement et bourse');para(`Or : ${+S.bourse.po||0} po`);if(S.equip)para(S.equip);yb+=2}
+ if(S.magie.sorts){head('Sorts préparés');para(S.magie.sorts);yb+=2}
+ if(S.notes){head('Notes');para(S.notes)}
+ return saveFile(slug()+'.pdf',p.output('blob'))};
+/* enregistrement : capacité de l'aperçu Claude si présente, sinon lien de téléchargement (github.io) */
+const saveFile=async(name,data)=>{const dl=window.claude?.use?await window.claude.use('downloads').catch(()=>null):null;
+ if(dl){try{await dl.save({filename:name,data});return 'ok'}catch(e){if(e?.code=='declined')return 'declined';if(e?.code=='host_unavailable')return 'host';}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;document.body.append(a);a.click();a.remove();return 'ok'};
+const saveMsg=r=>r=='declined'?'Téléchargement annulé.':r=='host'?'Cette app ne peut pas enregistrer de fichier : ouvrez la page dans un navigateur.':'Fichier proposé au téléchargement.';
+const load=txt=>{const m=$('#fmsg');try{const o=JSON.parse(txt);if(!o||typeof o!='object'||!o.car||!o.id)throw 0;S=merge(blank(),o);renderAll();$('#fmsg').textContent='Fiche importée : '+(S.id.nom||'sans nom')}
+ catch(e){if(m)m.textContent='Ce texte n’est pas une fiche valide.'}};
+document.addEventListener('change',e=>{if(e.target.id=='file'&&e.target.files[0])e.target.files[0].text().then(load)});
+/* avatar : recadré au carré et réduit à 320 px pour rester léger dans la fiche */
+$('#avfile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
+ img.onload=()=>{const s=320,c=document.createElement('canvas');c.width=c.height=s;const k=Math.max(s/img.width,s/img.height),w=img.width*k,h=img.height*k;
+  c.getContext('2d').drawImage(img,(s-w)/2,(s-h)/2,w,h);S.avatar=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(img.src);e.target.value='';renderAll()};
+ img.onerror=()=>{$('#rlab').textContent='Image illisible';$('#rdet').textContent='Essayez un JPEG ou un PNG'};img.src=URL.createObjectURL(f)});
+{const el=document.documentElement;if(!(el.requestFullscreen||el.webkitRequestFullscreen))$('#fs').hidden=true;
+ const upd=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('#fs').setAttribute('aria-label',on?'Quitter le plein écran':'Plein écran');
+  $('#fsi').setAttribute('d',on?'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')};
+ document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd)}
+$('#customRoll').addEventListener('submit',e=>{e.preventDefault();const v=$('#expr').value.trim();if(v)roll(v,v)});
+$('#trayToggle').addEventListener('click',e=>{const t=$('#tray').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',t);e.currentTarget.textContent=t?'Fermer':'Dés'});
+new IntersectionObserver(([e])=>$('.tabs').classList.toggle('stuck',!e.isIntersecting)).observe($('.chips'));
+renderAll();
+}
+</script>
+</body>
+</html>
