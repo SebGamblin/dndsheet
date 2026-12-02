@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fiche de personnage D&amp;D</title>
+<script>try{const m=localStorage.getItem('fiche-dnd-mode')||'light';if(m!='auto')document.documentElement.dataset.theme=m}catch(e){document.documentElement.dataset.theme='light'}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -83,6 +84,7 @@ label>input,label>select{margin-top:3px}
 .coin{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 11px "Alegreya Sans",sans-serif;color:rgba(0,0,0,.65);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.5)}
 .tx{display:grid;gap:8px}.txr{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px}.txr2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .c-pp{background:radial-gradient(circle at 35% 30%,#f4f6f8,#9aa2ad)}.c-po{background:radial-gradient(circle at 35% 30%,#ffe08a,#b5862a)}.c-pe{background:radial-gradient(circle at 35% 30%,#f1e7bd,#a6955a)}.c-pa{background:radial-gradient(circle at 35% 30%,#f6f7f8,#8e959c)}.c-pc{background:radial-gradient(circle at 35% 30%,#f2b98d,#9a5a2c)}
+.modes{margin-bottom:12px}
 .swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sw{min-height:56px;border-radius:12px;border:2px solid transparent;color:#fff;font:700 15px Cinzel,serif;cursor:pointer;text-align:start;padding:0 12px}
 .sw.on{border-color:var(--ink)}
@@ -306,6 +308,8 @@ const refresh=()=>{const d=D();$$('[data-d]').forEach(e=>e.textContent=d[e.datas
 
 /* rendering */
 const pips=(n,max,attr,cls='')=>Array.from({length:max},(_,j)=>`<button class="pip ${cls} ${j<n?'on':''}" ${attr}="${j}" aria-label="${j+1}"></button>`).join('');
+const getMode=()=>{try{return localStorage.getItem('fiche-dnd-mode')||'light'}catch(e){return 'light'}};
+const setMode=m=>{try{localStorage.setItem('fiche-dnd-mode',m)}catch(e){}if(m=='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=m};
 /* liste déroulante avec option « Autre… » qui ouvre un champ libre */
 const pick=(path,opts,label,free=true)=>{const v=get(path)??'',list=opts.map(o=>Array.isArray(o)?o:[o,o]);
  const known=list.some(([x])=>String(x)==String(v)),other=free&&(UI.other[path]||(!known&&v!==''));
@@ -351,9 +355,10 @@ equip:()=>`<div class="card"><h2>Bourse</h2>
  <div class="tx"><input id="txv" type="number" inputmode="numeric" min="1" placeholder="Montant en po" aria-label="Montant en pièces d'or">
  <div class="txr2"><button class="btn" data-act="gain">Gagner</button><button class="btn pri" data-act="spend">Dépenser</button></div></div></div>
  <div class="card"><h2>Équipement</h2><textarea data-k="equip" style="min-height:220px" aria-label="Équipement">${esc(S.equip)}</textarea></div>`,
-fichier:()=>`<div class="card full"><h2>Apparence</h2><div class="swatches">${Object.entries(SKINS).map(([k,s])=>`<button class="sw ${S.skin==k?'on':''}" data-skinbtn="${k}" style="background:${s[1]}">${s[0]}</button>`).join('')}</div>
+fichier:()=>`<div class="card full"><h2>Apparence</h2><div class="seg modes" role="group" aria-label="Affichage">${[['light','Clair'],['dark','Sombre'],['auto','Auto']].map(([k,t])=>`<button data-mode="${k}" class="${getMode()==k?'on':''}">${t}</button>`).join('')}</div>
+ <div class="swatches">${Object.entries(SKINS).map(([k,s])=>`<button class="sw ${S.skin==k?'on':''}" data-skinbtn="${k}" style="background:${s[1]}">${s[0]}</button>`).join('')}</div>
  <div class="row" style="margin-top:12px"><button class="btn" data-act="avatar">${S.avatar?'Changer l\'avatar':'Ajouter un avatar'}</button>${S.avatar?'<button class="btn danger" data-act="noavatar">Retirer l\'avatar</button>':''}</div>
- <p class="note">Le thème et l'avatar sont enregistrés avec la fiche et repris dans le PDF.</p></div>
+ <p class="note">Le thème et l'avatar sont enregistrés avec la fiche et repris dans le PDF. L'affichage clair ou sombre est propre à cet appareil ; « Auto » suit son réglage.</p></div>
  <div class="card"><h2>Exporter</h2><textarea id="json" readonly style="min-height:200px;font-size:13px;font-family:ui-monospace,monospace" aria-label="Fiche au format JSON"></textarea>
  <div class="row" style="margin-top:8px"><button class="btn pri" data-act="pdf">PDF A4</button><button class="btn" data-act="copy">Copier le JSON</button><button class="btn" data-act="dl">Télécharger le JSON</button></div>
  <p class="note">Le PDF A4 est vectoriel : texte net et sélectionnable, prêt à imprimer.</p></div>
@@ -425,6 +430,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(n>=10){c.ok=Math.min(3,c.ok+1);r='Réussite'}else{c.ko=Math.min(3,c.ko+1);r='Échec'}
   if(c.ok>=3&&n!=20)r+=' · stabilisé';if(c.ko>=3)r+=' · le personnage meurt';
   show('Jet contre la mort',n,`d20 (${n}) contre DD 10 · ${r}`,n>=10?'crit':'fumble',n>=10);renderAll();return}
+ if(ds.mode){setMode(ds.mode);renderAll();return}
  if(ds.skinbtn){S.skin=ds.skinbtn;renderAll();return}
  if(b.id=='avatar'||ds.act=='avatar'){$('#avfile').click();return}
  if(ds.act=='noavatar'){S.avatar='';renderAll();return}

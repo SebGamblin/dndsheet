@@ -27,7 +27,7 @@ Test de site simple vibecodé : une fiche de personnage Donjons & Dragons (5e) e
 
 **Confort**
 - Récapitulatif (PV, CA, or) qui reste visible en faisant défiler
-- Quatre thèmes illustrés (Royal, Forêt, Marin, Montagne) et avatar
+- Affichage clair, sombre ou automatique, quatre thèmes illustrés (Royal, Forêt, Marin, Montagne) et avatar
 - Plein écran (Android et ordinateur)
 - Sauvegarde automatique dans le navigateur
 - Export PDF A4 vectoriel, import / export JSON
